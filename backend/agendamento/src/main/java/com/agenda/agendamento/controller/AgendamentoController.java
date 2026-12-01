@@ -2,6 +2,7 @@ package com.agenda.agendamento.controller;
 
 import com.agenda.agendamento.dto.AgendamentoRequest;
 import com.agenda.agendamento.dto.AgendamentoResponse;
+import com.agenda.agendamento.dto.ReagendamentoRequest;
 import com.agenda.agendamento.model.StatusAgendamento;
 import com.agenda.agendamento.service.AgendamentoService;
 import jakarta.validation.Valid;
@@ -68,5 +69,12 @@ public class AgendamentoController {
 
     private Long idDe(Jwt jwt) {
         return Long.valueOf(jwt.getSubject());
+    }
+
+    @PatchMapping("/{id}/reagendar")
+    public AgendamentoResponse reagendar(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id,
+                                         @Valid @RequestBody ReagendamentoRequest req) {
+        boolean admin = "ADMIN".equals(jwt.getClaimAsString("perfil"));
+        return service.reagendar(id, idDe(jwt), admin, req.dataHoraInicio());
     }
 }

@@ -12,5 +12,7 @@ public record AgendamentoResponse(
         LocalDateTime dataHoraInicio,
         LocalDateTime dataHoraFim,
         StatusAgendamento status,
-        BigDecimal precoCobrado) {
+        BigDecimal precoCobrado,
+        Long profissionalId,
+        Long servicoId) {
 }

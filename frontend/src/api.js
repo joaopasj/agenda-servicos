@@ -26,7 +26,7 @@ export async function api(caminho, { method = "GET", body } = {}) {
 
   const dados = await resp.json().catch(() => null);
   if (!resp.ok) {
-    const msg = dados?.errors?.[0]?.defaultMessage || dados?.message || `Erro ${resp.status} em ${caminho}`;
+    const msg = dados?.mensagem || dados?.errors?.[0]?.defaultMessage || dados?.message || `Erro ${resp.status} em ${caminho}`;
     throw new Error(msg);
   }
   return dados;

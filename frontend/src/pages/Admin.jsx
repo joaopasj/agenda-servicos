@@ -17,10 +17,14 @@ export default function Admin() {
         <button className={aba === "profissionais" ? "" : "cinza"} onClick={() => setAba("profissionais")}>
           Profissionais
         </button>
+        <button className={aba === "relatorio" ? "" : "cinza"} onClick={() => setAba("relatorio")}>
+          Relatório
+        </button>
       </div>
       {aba === "agendamentos" && <Agendamentos />}
       {aba === "servicos" && <Servicos />}
       {aba === "profissionais" && <Profissionais />}
+      {aba === "relatorio" && <Relatorio />}
     </div>
   );
 }
@@ -340,5 +344,67 @@ function Profissionais() {
         </tbody>
       </table>
     </div>
+  );
+}
+
+function Barras({ titulo, itens }) {
+  const maximo = Math.max(...itens.map((i) => Number(i.total)), 1);
+  return (
+    <div className="cartao">
+      <h3>{titulo}</h3>
+      {itens.length === 0 && <p>Sem dados no período.</p>}
+      {itens.map((i) => (
+        <div key={i.nome}>
+          <div>{i.nome}: <strong>R$ {Number(i.total).toFixed(2)}</strong> ({i.quantidade} agendamento(s))</div>
+          <div className="barra-fundo">
+            <div className="barra" style={{ width: `${(Number(i.total) / maximo) * 100}%` }} />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Relatorio() {
+  const [periodo, setPeriodo] = useState({ de: "", ate: "" });
+  const [dados, setDados] = useState(null);
+  const [erro, setErro] = useState("");
+
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (periodo.de) params.append("de", periodo.de);
+    if (periodo.ate) params.append("ate", periodo.ate);
+    api(`/relatorios/faturamento?${params.toString()}`)
+      .then((d) => { setDados(d); setErro(""); })
+      .catch((e) => setErro(e.message));
+  }, [periodo]);
+
+  return (
+    <>
+      <div className="cartao">
+        <h2>Relatório de faturamento</h2>
+        <p>Considera agendamentos ativos e concluídos (cancelados ficam de fora).</p>
+        {erro && <p className="erro">{erro}</p>}
+        <div className="linha">
+          <label>De
+            <input type="date" value={periodo.de} onChange={(e) => setPeriodo({ ...periodo, de: e.target.value })} />
+          </label>
+          <label>Até
+            <input type="date" value={periodo.ate} onChange={(e) => setPeriodo({ ...periodo, ate: e.target.value })} />
+          </label>
+        </div>
+        {dados && (
+          <p>
+            Total: <strong>R$ {Number(dados.totalGeral).toFixed(2)}</strong> em {dados.totalAgendamentos} agendamento(s)
+          </p>
+        )}
+      </div>
+      {dados && (
+        <>
+          <Barras titulo="Por serviço" itens={dados.porServico} />
+          <Barras titulo="Por profissional" itens={dados.porProfissional} />
+        </>
+      )}
+    </>
   );
 }

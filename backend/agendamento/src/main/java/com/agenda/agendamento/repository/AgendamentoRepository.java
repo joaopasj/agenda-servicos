@@ -23,4 +23,17 @@ public interface AgendamentoRepository extends JpaRepository<Agendamento, Long> 
     boolean existeConflito(@Param("profissionalId") Long profissionalId,
                            @Param("inicio") LocalDateTime inicio,
                            @Param("fim") LocalDateTime fim);
+
+    @Query("""
+        select count(a) > 0 from Agendamento a
+        where a.profissional.id = :profissionalId
+          and a.id <> :ignorarId
+          and a.status <> com.agenda.agendamento.model.StatusAgendamento.CANCELADO
+          and a.dataHoraInicio < :fim
+          and a.dataHoraFim > :inicio
+        """)
+    boolean existeConflitoExceto(@Param("profissionalId") Long profissionalId,
+                                 @Param("inicio") LocalDateTime inicio,
+                                 @Param("fim") LocalDateTime fim,
+                                 @Param("ignorarId") Long ignorarId);
 }

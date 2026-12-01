@@ -99,6 +99,36 @@ public class AgendamentoService {
         return paraResposta(agendamentos.save(a));
     }
 
+    @Transactional
+    public AgendamentoResponse reagendar(Long id, Long usuarioId, boolean admin, LocalDateTime novoInicio) {
+        Agendamento a = buscar(id);
+        if (!admin && !a.getCliente().getId().equals(usuarioId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Você não pode reagendar este agendamento");
+        }
+        if (a.getStatus() != StatusAgendamento.AGENDADO) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Apenas agendamentos ativos podem ser reagendados");
+        }
+        if (!admin && LocalDateTime.now().plusHours(ANTECEDENCIA_CANCELAR_HORAS).isAfter(a.getDataHoraInicio())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Reagendamento permitido com no mínimo " + ANTECEDENCIA_CANCELAR_HORAS + " horas de antecedência");
+        }
+        LocalDateTime novoFim = novoInicio.plusMinutes(a.getServico().getDuracaoMinutos());
+        if (novoInicio.isBefore(LocalDateTime.now())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Não é possível reagendar para o passado");
+        }
+        if (!novoInicio.toLocalDate().equals(novoFim.toLocalDate())
+                || novoInicio.toLocalTime().isBefore(ABERTURA) || novoFim.toLocalTime().isAfter(FECHAMENTO)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Fora do horário de funcionamento (09:00 às 18:00)");
+        }
+        if (agendamentos.existeConflitoExceto(a.getProfissional().getId(), novoInicio, novoFim, a.getId())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Horário indisponível para este profissional");
+        }
+        a.setDataHoraInicio(novoInicio);
+        a.setDataHoraFim(novoFim);
+        return paraResposta(agendamentos.save(a));
+    }
+
     @Transactional(readOnly = true)
     public List<AgendamentoResponse> listarDoCliente(Long clienteId) {
         return agendamentos.findByClienteIdOrderByDataHoraInicioDesc(clienteId)
@@ -139,6 +169,6 @@ public class AgendamentoService {
     private AgendamentoResponse paraResposta(Agendamento a) {
         return new AgendamentoResponse(a.getId(), a.getCliente().getNome(), a.getProfissional().getNome(),
                 a.getServico().getNome(), a.getDataHoraInicio(), a.getDataHoraFim(), a.getStatus(),
-                a.getPrecoCobrado());
+                a.getPrecoCobrado(), a.getProfissional().getId(), a.getServico().getId());
     }
 }

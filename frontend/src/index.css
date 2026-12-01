@@ -26,3 +26,5 @@ th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e5e7eb; }
 .status.AGENDADO { background: #dbeafe; }
 .status.CONCLUIDO { background: #dcfce7; }
 .status.CANCELADO { background: #fee2e2; }
+.barra-fundo { background: #e2e8f0; border-radius: 4px; height: 18px; margin: 4px 0 12px; }
+.barra { background: #2563eb; height: 18px; border-radius: 4px; }
