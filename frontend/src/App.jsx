@@ -10,7 +10,7 @@ import Admin from "./pages/Admin";
 function Navbar({ sessao, sair }) {
   return (
     <header className="topo">
-      <strong>Agenda de Serviços</strong>
+      <strong>Hora Marcada</strong>
       <nav>
         {sessao?.perfil === "CLIENTE" && (
           <>

@@ -7,6 +7,9 @@ import com.agenda.agendamento.model.Perfil;
 import com.agenda.agendamento.model.Usuario;
 import com.agenda.agendamento.repository.UsuarioRepository;
 import com.agenda.agendamento.service.TokenService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -15,6 +18,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/auth")
+@Tag(name = "1. Autenticação", description = "Cadastro e login. Rotas públicas: não exigem token.")
 public class AuthController {
 
     private final UsuarioRepository usuarios;
@@ -27,6 +31,12 @@ public class AuthController {
         this.tokens = tokens;
     }
 
+    @Operation(summary = "Cadastrar cliente",
+            description = "Cria uma conta com perfil CLIENTE (senha guardada com BCrypt) e já devolve o token JWT.",
+            security = {})
+    @ApiResponse(responseCode = "201", description = "Conta criada")
+    @ApiResponse(responseCode = "400", description = "Dados inválidos (e-mail mal formatado, senha com menos de 6 caracteres...)")
+    @ApiResponse(responseCode = "409", description = "E-mail já cadastrado")
     @PostMapping("/registro")
     @ResponseStatus(HttpStatus.CREATED)
     public TokenResponse registrar(@Valid @RequestBody RegistroRequest req) {
@@ -44,6 +54,12 @@ public class AuthController {
         return new TokenResponse(tokens.gerar(u), u.getNome(), u.getPerfil().name());
     }
 
+    @Operation(summary = "Fazer login",
+            description = "Valida e-mail e senha e devolve o token JWT, com validade de 8 horas. "
+                    + "Administrador de exemplo: admin@agenda.com / admin123.",
+            security = {})
+    @ApiResponse(responseCode = "200", description = "Login realizado")
+    @ApiResponse(responseCode = "401", description = "E-mail ou senha inválidos")
     @PostMapping("/login")
     public TokenResponse login(@Valid @RequestBody LoginRequest req) {
         Usuario u = usuarios.findByEmail(req.email().trim().toLowerCase())
