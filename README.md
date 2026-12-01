@@ -1,4 +1,4 @@
-# Agenda de Serviços
+# Hora Marcada
 
 Este projeto consiste em um sistema de agendamento de serviços desenvolvido com Java, Spring Boot e React, permitindo que clientes marquem horários com profissionais e que o administrador gerencie serviços, profissionais e a agenda através de uma interface web. O sistema pode ser usado por salões, clínicas, oficinas, professores particulares e outros negócios que trabalham com horário marcado.
 
