@@ -15,6 +15,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.http.MediaType;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/auth")
@@ -66,5 +68,14 @@ public class AuthController {
                 .filter(x -> encoder.matches(req.senha(), x.getSenha()))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "E-mail ou senha inválidos"));
         return new TokenResponse(tokens.gerar(u), u.getNome(), u.getPerfil().name());
+    }
+
+    @Operation(hidden = true)
+    @PostMapping(value = "/token", consumes = MediaType.APPLICATION_FORM_URLENCODED_VALUE)
+    public Map<String, Object> token(@RequestParam String username, @RequestParam String password) {
+        Usuario u = usuarios.findByEmail(username.trim().toLowerCase())
+                .filter(x -> encoder.matches(password, x.getSenha()))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "E-mail ou senha inválidos"));
+        return Map.of("access_token", tokens.gerar(u), "token_type", "Bearer", "expires_in", 28800);
     }
 }
